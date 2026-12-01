@@ -1,10 +1,9 @@
 use common::PartAnswer;
-use core::{array, fmt::Display, iter, mem};
+use core::{array, iter, mem};
 use derive_more::{Deref, DerefMut};
 use itertools::Itertools;
-use std::println;
 
-const GRID_SIZE: usize = 6;
+const GRID_SIZE: usize = 100;
 
 const NEIGHBOURS: [[i8; 2]; 8] = [
     [-1, -1],
@@ -19,23 +18,6 @@ const NEIGHBOURS: [[i8; 2]; 8] = [
 
 #[derive(Clone, Copy, Debug, Deref, DerefMut, Eq, Hash, PartialEq)]
 struct Grid([bool; GRID_SIZE * GRID_SIZE]);
-
-impl Display for Grid {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        for i in 0..GRID_SIZE {
-            for j in 0..GRID_SIZE {
-                if self[i * GRID_SIZE + j] {
-                    write!(f, "#")?;
-                } else {
-                    write!(f, ".")?;
-                }
-            }
-            writeln!(f)?;
-        }
-
-        Ok(())
-    }
-}
 
 impl Grid {
     pub fn new(input: &[u8]) -> Self {
@@ -52,17 +34,19 @@ impl Grid {
         )
     }
 
-    fn step(&mut self, buf: &mut [bool; GRID_SIZE * GRID_SIZE]) {
+    pub fn step(&mut self, buf: &mut [bool; GRID_SIZE * GRID_SIZE]) {
         *buf = array::from_fn(|idx| {
-            let row = idx;
+            let pos = [idx / GRID_SIZE, idx % GRID_SIZE];
 
             let count = NEIGHBOURS
                 .iter()
-                .filter(|&&diff| {
-                    if (0..GRID_SIZE * GRID_SIZE).contains(&neighbour_idx.cast_unsigned()) && () {}
+                .filter(|&diff| {
+                    let n_pos: [_; 2] = array::from_fn(|i| {
+                        (pos[i].cast_signed() + isize::from(diff[i])).cast_unsigned()
+                    });
 
-                    (0..GRID_SIZE * GRID_SIZE).contains(&neighbour_idx.cast_unsigned())
-                        && self[neighbour_idx.cast_unsigned()]
+                    n_pos.iter().all(|p| (0..GRID_SIZE).contains(p))
+                        && self[n_pos[0] * GRID_SIZE + n_pos[1]]
                 })
                 .count();
 
@@ -71,19 +55,32 @@ impl Grid {
 
         mem::swap(&mut self.0, buf);
     }
+
+    pub fn stick_corners(&mut self) {
+        self[0] = true;
+        self[GRID_SIZE - 1] = true;
+        self[GRID_SIZE * (GRID_SIZE - 1)] = true;
+        self[GRID_SIZE * GRID_SIZE - 1] = true;
+    }
+
+    pub fn light_count(&self) -> usize {
+        self.iter().filter(|&&b| b).count()
+    }
 }
 
 pub fn run(input: &[u8]) -> [PartAnswer; 2] {
-    let mut grid = Grid::new(input);
-    println!("{grid}");
+    let def_grid = Grid::new(input);
     let mut buf = [false; _];
 
-    for _ in 0..4 {
-        grid.step(&mut buf);
-        println!("{grid}");
+    let mut grid_a = def_grid;
+    let mut grid_b = def_grid;
+    grid_b.stick_corners();
+
+    for _ in 0..100 {
+        grid_a.step(&mut buf);
+        grid_b.step(&mut buf);
+        grid_b.stick_corners();
     }
 
-    let a = grid.iter().filter(|&&b| b).count().into();
-
-    [a, 0.into()]
+    [&grid_a, &grid_b].map(|g| g.light_count().into())
 }
