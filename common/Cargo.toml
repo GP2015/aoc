@@ -9,3 +9,4 @@ workspace = true
 [dependencies]
 arrayvec.workspace = true
 derive_more.workspace = true
+itertools.workspace = true

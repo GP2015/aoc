@@ -1,6 +1,7 @@
 use alloc::{borrow::ToOwned, format, string::String, vec::Vec};
 use core::fmt::{Display, Formatter, Result};
 use derive_more::{Deref, DerefMut};
+use itertools::Itertools;
 use std::{fs, path::Path};
 
 #[derive(Clone, Debug, Deref, DerefMut, Eq, Hash, PartialEq)]
@@ -27,13 +28,16 @@ impl Answers {
     #[must_use]
     pub(crate) fn load_correct(data_dir: &str, day_num: usize) -> Self {
         Self(
-            ['a', 'b']
-                .map(|part| {
-                    let name = format!("{day_num:02}{part}.txt");
-                    let path = Path::new(&data_dir).join("output").join(name);
-                    fs::read(path).unwrap()
-                })
-                .map(|o| str::from_utf8(o.as_slice()).unwrap().to_owned()),
+            fs::read(
+                Path::new(&data_dir)
+                    .join("output")
+                    .join(format!("{day_num:02}.txt")),
+            )
+            .unwrap()
+            .split(|&c| c == b'\n')
+            .map(|line| str::from_utf8(line).unwrap().to_owned())
+            .collect_array()
+            .unwrap(),
         )
     }
 }
