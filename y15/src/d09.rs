@@ -12,7 +12,7 @@ pub fn run(input: &[u8]) -> [PartAnswer; 2] {
     let mut dists = vec![0; num_cities * num_cities].into_boxed_slice();
 
     for line in input.split(|&c| c == b'\n') {
-        let [l0, _, l1, _, raw_dist] = line.split(|&c| c == b' ').next_array().unwrap();
+        let [l0, _, l1, _, raw_dist] = line.split(|&c| c == b' ').collect_array().unwrap();
 
         let dist = u16::from_unsigned(raw_dist);
 

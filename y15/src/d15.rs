@@ -17,7 +17,7 @@ pub fn run(input: &[u8]) -> [PartAnswer; 2] {
             let [capacity, durability, flavour, texture] = (0..4)
                 .map(|_| words.nth(1).unwrap())
                 .map(|w| i8::from_signed(&w[..w.len() - 1]))
-                .next_array()
+                .collect_array()
                 .unwrap();
 
             let calories = i8::from_signed(words.nth(1).unwrap());

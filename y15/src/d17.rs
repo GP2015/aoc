@@ -29,7 +29,7 @@ pub fn run(input: &[u8]) -> [PartAnswer; 2] {
         let count = containers
             .iter()
             .combinations(comb_len)
-            .filter(|items: &_| items.iter().map(|&&n| u16::from(n)).sum::<u16>() == 150)
+            .filter(|items| items.iter().map(|&&n| u16::from(n)).sum::<u16>() == 150)
             .count();
 
         a += count;

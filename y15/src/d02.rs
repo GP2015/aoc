@@ -8,7 +8,7 @@ pub fn run(input: &[u8]) -> [PartAnswer; 2] {
             let mut dims = line
                 .split(|&c| c == b'x')
                 .map(u32::from_unsigned)
-                .next_array()
+                .collect_array()
                 .unwrap();
 
             if dims[0] > dims[1] {

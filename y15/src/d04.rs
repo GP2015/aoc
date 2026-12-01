@@ -25,7 +25,7 @@ fn hash_start(mut padded: PaddedMessage, num: u32) -> [u8; 3] {
     padded[total_len] = 0x80;
     padded[56..64].copy_from_slice(&(total_len as u64 * 8).to_le_bytes());
 
-    let m: &[u32; 16] = bytemuck::cast_ref(&padded);
+    let m: [u32; 16] = bytemuck::cast(padded);
 
     let mut a = md5::A0_INITIAL;
     let mut b = md5::B0_INITIAL;
