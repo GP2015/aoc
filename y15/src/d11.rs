@@ -77,9 +77,9 @@ pub fn run(input: &[u8]) -> [PartAnswer; 2] {
     let a = password.next_valid();
     let b = a.next_valid();
 
-    [a, b].map(|r| {
+    [&a, &b].map(|r| {
         let mut out = ArrayVec::new();
-        out.try_extend_from_slice(&*r).unwrap();
+        out.try_extend_from_slice(&**r).unwrap();
         PartAnswer(out)
     })
 }

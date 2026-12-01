@@ -122,5 +122,5 @@ pub fn run(input: &[u8]) -> [PartAnswer; 2] {
         core_search(k, num_cores, partial_padded, &a, &b);
     });
 
-    [a, b].map(|sem| sem.load(Ordering::Relaxed).into())
+    [&a, &b].map(|sem| sem.load(Ordering::Relaxed).into())
 }

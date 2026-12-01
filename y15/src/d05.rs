@@ -1,4 +1,5 @@
 use common::PartAnswer;
+use core::array;
 use derive_more::{Deref, DerefMut};
 
 #[derive(Clone, Copy, Debug, Deref, DerefMut, Eq, Hash, PartialEq)]
@@ -68,6 +69,6 @@ pub fn run(input: &[u8]) -> [PartAnswer; 2] {
             let line = Line(line);
             [line.a_valid(), line.b_valid()].map(u32::from)
         })
-        .fold([0, 0], |acc, e| [acc[0] + e[0], acc[1] + e[1]])
+        .fold([0, 0], |acc, e| array::from_fn(|i| acc[i] + e[i]))
         .map(Into::into)
 }

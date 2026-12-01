@@ -1,12 +1,7 @@
-use core::{array, iter};
-
 use alloc::boxed::Box;
 use common::{FromSigned, PartAnswer};
-use derive_more::{Deref, DerefMut};
+use core::{array, iter};
 use itertools::Itertools;
-
-#[derive(Clone, Copy, Debug, Deref, DerefMut, Eq, Hash, PartialEq)]
-struct Ingredient([i8; 5]);
 
 pub fn run(input: &[u8]) -> [PartAnswer; 2] {
     let ingredients: Box<_> = input
@@ -22,7 +17,7 @@ pub fn run(input: &[u8]) -> [PartAnswer; 2] {
 
             let calories = i8::from_signed(words.nth(1).unwrap());
 
-            Ingredient([capacity, durability, flavour, texture, calories])
+            [capacity, durability, flavour, texture, calories]
         })
         .collect();
 
