@@ -1,11 +1,12 @@
-use alloc::{borrow::ToOwned, format, string::String, vec::Vec};
+use alloc::{format, vec::Vec};
+use common::PartAnswer;
 use core::fmt::{Display, Formatter, Result};
-use derive_more::{Deref, DerefMut};
+use derive_more::{Deref, From};
 use itertools::Itertools;
 use std::{fs, path::Path};
 
-#[derive(Clone, Debug, Deref, DerefMut, Eq, Hash, PartialEq)]
-pub struct Input(pub Vec<u8>);
+#[derive(Clone, Debug, Deref, Eq, From, Hash, PartialEq)]
+pub struct Input(Vec<u8>);
 
 impl Input {
     #[must_use]
@@ -21,8 +22,8 @@ impl Input {
     }
 }
 
-#[derive(Clone, Debug, Deref, DerefMut, Eq, Hash, PartialEq)]
-pub struct Answers(pub [String; 2]);
+#[derive(Clone, Debug, Deref, Eq, From, Hash, PartialEq)]
+pub struct Answers([PartAnswer; 2]);
 
 impl Answers {
     #[must_use]
@@ -35,8 +36,8 @@ impl Answers {
             )
             .unwrap()
             .split(|&c| c == b'\n')
-            .map(|line| str::from_utf8(line).unwrap().to_owned())
-            .collect_array()
+            .map(PartAnswer::from)
+            .next_array()
             .unwrap(),
         )
     }
@@ -44,6 +45,6 @@ impl Answers {
 
 impl Display for Answers {
     fn fmt(&self, f: &mut Formatter<'_>) -> Result {
-        write!(f, "{:?}", self.0)
+        write!(f, "[{}, {}]", self.0[0], self.0[1])
     }
 }

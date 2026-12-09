@@ -1,4 +1,3 @@
-use arrayvec::ArrayVec;
 use common::PartAnswer;
 use derive_more::{Deref, DerefMut};
 
@@ -77,9 +76,5 @@ pub fn run(input: &[u8]) -> [PartAnswer; 2] {
     let a = password.next_valid();
     let b = a.next_valid();
 
-    [&a, &b].map(|r| {
-        let mut out = ArrayVec::new();
-        out.try_extend_from_slice(&**r).unwrap();
-        PartAnswer(out)
-    })
+    [&a, &b].map(|r| r.as_slice().into())
 }

@@ -2,7 +2,6 @@
 extern crate alloc;
 extern crate std;
 
-use common::YearSummary;
 use core::cmp::Reverse;
 use mimalloc::MiMalloc;
 use std::{env, println};
@@ -12,7 +11,7 @@ static GLOBAL: MiMalloc = MiMalloc;
 
 fn main() {
     let data_dir = env::args().nth(1).unwrap();
-    let mut summary = YearSummary::generate(&data_dir, &y15::days());
+    let mut summary = harness::run_year(&data_dir, &y15::days());
     summary.sort_by_key(|res| Reverse(res.time));
     println!("{summary}");
 }

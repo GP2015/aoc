@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["common", "y15", "y16"]
+members = ["common", "harness", "y15", "y16"]
 
 [workspace.package]
 edition = "2024"
@@ -11,16 +11,16 @@ nursery = "warn"
 todo = "warn"
 
 [workspace.dependencies]
-arrayvec = "0.7.9"
 bytecount = "0.6.9"
 bytemuck = { version = "1.25.2", features = ["derive"] }
 common = { path = "common" }
 crunchy = "0.2.4"
 derive_more = { version = "2.1.1", features = ["full"] }
+harness = { path = "harness" }
 itertools = "0.15.0"
 mimalloc = "0.1.52"
 rayon = "1.12.0"
-rustc-hash = "2.1.3"
+rustc-hash = "2.1.4"
 
 [profile.release]
 codegen-units = 1

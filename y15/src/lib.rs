@@ -28,7 +28,7 @@ macro_rules! days {
     };
 }
 
-use common::{DayFn, day_mods, day_runs};
+use harness::{DayFn, day_mods, day_runs};
 
 days!(day_mods);
 

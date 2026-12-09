@@ -7,12 +7,12 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
-arrayvec.workspace = true
 bytecount.workspace = true
 bytemuck.workspace = true
 common.workspace = true
 crunchy.workspace = true
 derive_more.workspace = true
+harness.workspace = true
 itertools.workspace = true
 mimalloc.workspace = true
 rayon.workspace = true
