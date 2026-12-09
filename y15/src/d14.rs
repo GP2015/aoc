@@ -63,8 +63,7 @@ pub fn run(input: &[u8]) -> [PartAnswer; 2] {
         }
     }
 
-    [
-        furthest.into(),
-        reindeers.iter().map(|r| r.points).max().unwrap().into(),
-    ]
+    let a = furthest.into();
+    let b = reindeers.iter().map(|r| r.points).max().unwrap().into();
+    [a, b]
 }
