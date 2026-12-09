@@ -1,13 +1,15 @@
-use alloc::{boxed::Box, vec::Vec};
+use alloc::vec::Vec;
 use common::PartAnswer;
+use core::mem;
 use derive_more::{Deref, DerefMut};
 
 #[derive(Clone, Debug, Deref, DerefMut, Hash, Eq, PartialEq)]
-struct Sequence(Box<[u8]>);
+struct Sequence(Vec<u8>);
 
 impl Sequence {
-    fn next_seq(&mut self) {
-        let mut out = Vec::with_capacity(2 * self.len());
+    fn next_seq(&mut self, buf: &mut Vec<u8>) {
+        buf.clear();
+        buf.reserve(self.len() * 2);
 
         let mut dig = self[0];
         let mut len = 1;
@@ -15,8 +17,8 @@ impl Sequence {
 
         while idx < self.len() {
             if self[idx] != dig {
-                out.push(len);
-                out.push(dig);
+                buf.push(len);
+                buf.push(dig);
 
                 dig = self[idx];
                 len = 0;
@@ -26,24 +28,25 @@ impl Sequence {
             idx += 1;
         }
 
-        out.push(len);
-        out.push(dig);
+        buf.push(len);
+        buf.push(dig);
 
-        self.0 = out.into_boxed_slice();
+        mem::swap(&mut self.0, buf);
     }
 }
 
 pub fn run(input: &[u8]) -> [PartAnswer; 2] {
     let mut seq = Sequence(input.iter().map(|&c| c - b'0').collect());
+    let mut buf = Vec::new();
 
     for _ in 0..40 {
-        seq.next_seq();
+        seq.next_seq(&mut buf);
     }
 
     let a = seq.len().into();
 
     for _ in 0..10 {
-        seq.next_seq();
+        seq.next_seq(&mut buf);
     }
 
     [a, seq.len().into()]
