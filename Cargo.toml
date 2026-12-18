@@ -17,10 +17,10 @@ common = { path = "common" }
 crunchy = "0.2.4"
 derive_more = { version = "2.1.1", features = ["full"] }
 harness = { path = "harness" }
-itertools = "0.15.0"
+itertools = "0.16.0"
 mimalloc = "0.1.52"
 rayon = "1.12.0"
-rustc-hash = "2.1.4"
+rustc-hash = "2.1.5"
 
 [profile.release]
 codegen-units = 1

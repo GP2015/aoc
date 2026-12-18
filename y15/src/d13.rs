@@ -53,7 +53,7 @@ pub fn run(input: &[u8]) -> [PartAnswer; 2] {
         .filter(|perm| perm[0] < *perm.last().unwrap())
         .map(|perm| {
             perm.array_windows::<2>()
-                .map(|[p0, p1]| graph[p0 * num_people + p1] + graph[p1 * num_people + p0])
+                .flat_map(|p| [(0, 1), (1, 0)].map(|(i, j)| graph[p[i] * num_people + p[j]]))
                 .sum::<i32>()
         })
         .max()

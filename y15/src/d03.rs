@@ -19,8 +19,8 @@ fn step(set: &mut FxHashSet<u32>, pos: &mut u32, c: u8) {
 pub fn run(input: &[u8]) -> [PartAnswer; 2] {
     let (chunks, _) = input.as_chunks::<2>();
 
-    let def_hash_set = || FxHashSet::with_capacity_and_hasher(input.len() + 1, FxBuildHasher);
-    let [mut solo_set, mut dual_set] = array::from_fn(|_| def_hash_set());
+    let [mut solo_set, mut dual_set] =
+        array::from_fn(|_| FxHashSet::with_capacity_and_hasher(input.len() + 1, FxBuildHasher));
 
     for set in [&mut solo_set, &mut dual_set] {
         set.insert(START_POS);
@@ -37,5 +37,5 @@ pub fn run(input: &[u8]) -> [PartAnswer; 2] {
         step(&mut dual_set, &mut dual_pos_robo, chunk[1]);
     }
 
-    [solo_set.len().into(), dual_set.len().into()]
+    [&solo_set, &dual_set].map(|set| set.len().into())
 }

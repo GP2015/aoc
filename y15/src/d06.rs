@@ -33,9 +33,7 @@ pub fn run(input: &[u8]) -> [PartAnswer; 2] {
         });
 
         for row in from_node[0]..=to_node[0] {
-            let col_start = row * 1000;
-            let idx_from = col_start + from_node[1];
-            let idx_to = col_start + to_node[1];
+            let [idx_from, idx_to] = [from_node, to_node].map(|n| n[1] + (row * 1000));
 
             for light in &mut grid[idx_from..=idx_to] {
                 *light = match stem {

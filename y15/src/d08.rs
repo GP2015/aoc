@@ -1,4 +1,5 @@
 use common::PartAnswer;
+use core::array;
 
 pub fn run(input: &[u8]) -> [PartAnswer; 2] {
     input
@@ -25,6 +26,6 @@ pub fn run(input: &[u8]) -> [PartAnswer; 2] {
 
             [a, b]
         })
-        .fold([0, 0], |[a, b], [i0, i1]| [a + i0, b + i1])
+        .fold([0, 0], |acc, next| array::from_fn(|i| acc[i] + next[i]))
         .map(Into::into)
 }

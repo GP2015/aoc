@@ -41,7 +41,7 @@ pub fn run(input: &[u8]) -> [PartAnswer; 2] {
         .split(|&c| c == b'\n')
         .map(|line| {
             let mut words = line.split(|&c| c == b' ');
-            let mut get_word = |skip: usize| u8::from_unsigned(words.by_ref().nth(skip).unwrap());
+            let mut get_word = |skip| u8::from_unsigned(words.by_ref().nth(skip).unwrap());
             let speed = get_word(3);
             let fly_time = get_word(2);
             let rest_time = get_word(6);

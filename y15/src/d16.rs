@@ -69,5 +69,5 @@ pub fn run(input: &[u8]) -> [PartAnswer; 2] {
         })
         .unwrap();
 
-    [(a_idx + 1).into(), (b_idx + 1).into()]
+    [a_idx, b_idx].map(|i| (i + 1).into())
 }

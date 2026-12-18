@@ -76,16 +76,15 @@ impl Grid {
 }
 
 pub fn run(input: &[u8]) -> [PartAnswer; 2] {
-    let def_grid = Grid::new(input);
+    let [mut grid_a, mut grid_b] = array::from_fn(|_| Grid::new(input));
     let mut buf = [false; _];
 
-    let mut grid_a = def_grid;
-    let mut grid_b = def_grid;
     grid_b.stick_corners();
 
     for _ in 0..100 {
-        grid_a.step(&mut buf);
-        grid_b.step(&mut buf);
+        for grid in [&mut grid_a, &mut grid_b] {
+            grid.step(&mut buf);
+        }
         grid_b.stick_corners();
     }
 

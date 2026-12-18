@@ -12,13 +12,13 @@ impl Sequence {
         buf.reserve(self.len() * 2);
 
         let mut dig = self[0];
+
         let mut len = 1;
         let mut idx = 1;
 
         while idx < self.len() {
             if self[idx] != dig {
-                buf.push(len);
-                buf.push(dig);
+                buf.extend_from_slice(&[len, dig]);
 
                 dig = self[idx];
                 len = 0;
@@ -28,8 +28,7 @@ impl Sequence {
             idx += 1;
         }
 
-        buf.push(len);
-        buf.push(dig);
+        buf.extend_from_slice(&[len, dig]);
 
         mem::swap(&mut self.0, buf);
     }
