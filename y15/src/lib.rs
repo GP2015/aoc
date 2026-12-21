@@ -25,6 +25,7 @@ macro_rules! days {
             d17,
             d18,
             d19,
+            d20,
         }
     };
 }
