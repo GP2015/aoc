@@ -1,7 +1,7 @@
 #![no_std]
 #![allow(clippy::fallible_impl_from, clippy::missing_panics_doc)]
 extern crate alloc;
-extern crate std;
+// extern crate std;
 
 macro_rules! days {
     ($callback:ident) => {

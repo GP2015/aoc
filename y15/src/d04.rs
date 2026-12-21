@@ -1,6 +1,7 @@
 use bytemuck::{Pod, Zeroable};
 use common::{PartAnswer, md5};
 use core::{
+    array,
     fmt::NumBuffer,
     hint,
     sync::atomic::{AtomicU32, Ordering},
@@ -109,8 +110,7 @@ fn core_search(
 }
 
 pub fn run(input: &[u8]) -> [PartAnswer; 2] {
-    let a = AtomicU32::new(u32::MAX);
-    let b = AtomicU32::new(u32::MAX);
+    let [a, b] = array::from_fn(|_| AtomicU32::new(u32::MAX));
 
     let mut partial_padded = PaddedMessage([0; 64]);
     partial_padded[..8].copy_from_slice(input);

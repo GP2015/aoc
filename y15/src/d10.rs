@@ -1,9 +1,9 @@
 use alloc::vec::Vec;
 use common::PartAnswer;
 use core::mem;
-use derive_more::{Deref, DerefMut};
+use derive_more::Deref;
 
-#[derive(Clone, Debug, Deref, DerefMut, Hash, Eq, PartialEq)]
+#[derive(Clone, Debug, Deref, Hash, Eq, PartialEq)]
 struct Sequence(Vec<u8>);
 
 impl Sequence {

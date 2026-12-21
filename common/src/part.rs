@@ -12,6 +12,16 @@ impl From<&[u8]> for PartAnswer {
     }
 }
 
+impl Display for PartAnswer {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        if let Ok(s) = str::from_utf8(&self.0) {
+            write!(f, "{s}")
+        } else {
+            write!(f, "Non-UTF8 byte string")
+        }
+    }
+}
+
 macro_rules! from_val {
     ($($t:ident),* $(,)?) => {$(
         impl From<$t> for PartAnswer {
@@ -23,13 +33,3 @@ macro_rules! from_val {
     };
 }
 from_val!(u8, u16, u32, usize, i8, i16, i32, isize);
-
-impl Display for PartAnswer {
-    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        if let Ok(s) = str::from_utf8(&self.0) {
-            write!(f, "{s}")
-        } else {
-            write!(f, "Non-UTF8 byte string")
-        }
-    }
-}

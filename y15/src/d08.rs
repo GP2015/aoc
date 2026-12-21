@@ -4,8 +4,9 @@ use core::array;
 pub fn run(input: &[u8]) -> [PartAnswer; 2] {
     input
         .split(|&c| c == b'\n')
-        .map(|line| &line[1..line.len() - 1])
         .map(|line| {
+            let line = &line[1..line.len() - 1];
+
             let mut a = 2;
             let mut idx = 0;
             while idx < line.len() {

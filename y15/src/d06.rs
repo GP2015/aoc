@@ -23,12 +23,12 @@ pub fn run(input: &[u8]) -> [PartAnswer; 2] {
             InstrStem::TurnOff
         };
 
-        let [from_raw, _, to_raw] = words.collect_array().unwrap();
+        let [from_raw, _, to_raw] = words.next_array().unwrap();
 
         let [from_node, to_node] = [from_raw, to_raw].map(|raw| {
             raw.split(|&c| c == b',')
                 .map(usize::from_unsigned)
-                .collect_array::<2>()
+                .next_array::<2>()
                 .unwrap()
         });
 

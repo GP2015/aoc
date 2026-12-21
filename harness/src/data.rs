@@ -1,4 +1,4 @@
-use alloc::{format, vec::Vec};
+use alloc::{boxed::Box, format};
 use common::PartAnswer;
 use core::fmt::{Display, Formatter, Result};
 use derive_more::{Deref, From};
@@ -6,7 +6,7 @@ use itertools::Itertools;
 use std::{fs, path::Path};
 
 #[derive(Clone, Debug, Deref, Eq, From, Hash, PartialEq)]
-pub struct Input(Vec<u8>);
+pub struct Input(Box<[u8]>);
 
 impl Input {
     #[must_use]
@@ -18,7 +18,7 @@ impl Input {
         if *read.last().unwrap() == b'\n' {
             read.pop();
         }
-        Self(read)
+        Self(read.into_boxed_slice())
     }
 }
 

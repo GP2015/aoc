@@ -1,4 +1,4 @@
-use alloc::vec::Vec;
+use alloc::boxed::Box;
 use common::{FromUnsigned, PartAnswer};
 use rustc_hash::FxHashMap;
 
@@ -24,16 +24,6 @@ enum Param {
     Wire(WireId),
 }
 
-impl From<&[u8]> for Param {
-    fn from(word: &[u8]) -> Self {
-        if word[0].is_ascii_digit() {
-            Self::Value(u16::from_unsigned(word))
-        } else {
-            Self::Wire(word.into())
-        }
-    }
-}
-
 impl Param {
     pub fn defined_in(self, wires: &FxHashMap<WireId, Option<u16>>) -> bool {
         match self {
@@ -50,6 +40,16 @@ impl Param {
     }
 }
 
+impl From<&[u8]> for Param {
+    fn from(word: &[u8]) -> Self {
+        if word[0].is_ascii_digit() {
+            Self::Value(u16::from_unsigned(word))
+        } else {
+            Self::Wire(word.into())
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 enum Operation {
     Short(Param),
@@ -58,6 +58,17 @@ enum Operation {
     And(Param, Param),
     LShift(Param, Param),
     RShift(Param, Param),
+}
+
+impl Operation {
+    pub fn defined_in(&self, wires: &FxHashMap<WireId, Option<u16>>) -> bool {
+        match self {
+            Self::Short(p) | Self::Not(p) => p.defined_in(wires),
+            Self::Or(p0, p1) | Self::And(p0, p1) | Self::LShift(p0, p1) | Self::RShift(p0, p1) => {
+                p0.defined_in(wires) && p1.defined_in(wires)
+            }
+        }
+    }
 }
 
 impl From<&[&[u8]]> for Operation {
@@ -79,17 +90,6 @@ impl From<&[&[u8]]> for Operation {
                     b'R' => Self::RShift(op0, op1),
                     _ => unreachable!(),
                 }
-            }
-        }
-    }
-}
-
-impl Operation {
-    pub fn defined_in(&self, wires: &FxHashMap<WireId, Option<u16>>) -> bool {
-        match self {
-            Self::Short(p) | Self::Not(p) => p.defined_in(wires),
-            Self::Or(p0, p1) | Self::And(p0, p1) | Self::LShift(p0, p1) | Self::RShift(p0, p1) => {
-                p0.defined_in(wires) && p1.defined_in(wires)
             }
         }
     }
@@ -140,10 +140,10 @@ fn get_wire_a(instrs: &[Instruction]) -> u16 {
 }
 
 pub fn run(input: &[u8]) -> [PartAnswer; 2] {
-    let mut instrs: Vec<_> = input
+    let mut instrs: Box<_> = input
         .split(|&c| c == b'\n')
         .map(|line| {
-            let words: Vec<_> = line.split(|&c| c == b' ').collect();
+            let words: Box<_> = line.split(|&c| c == b' ').collect();
             Instruction::from(words.as_ref())
         })
         .collect();

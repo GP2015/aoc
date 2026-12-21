@@ -12,6 +12,6 @@ static GLOBAL: MiMalloc = MiMalloc;
 fn main() {
     let data_dir = env::args().nth(1).unwrap();
     let mut summary = harness::run_year(&data_dir, &y15::days());
-    summary.sort_by_key(|res| Reverse(res.time));
+    summary.sort_unstable_by_key(|res| Reverse(res.time));
     println!("{summary}");
 }
