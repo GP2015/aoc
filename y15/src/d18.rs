@@ -1,9 +1,8 @@
-use alloc::vec::Vec;
 use common::PartAnswer;
 use core::{array, iter, mem};
 use derive_more::{Deref, DerefMut};
 use itertools::Itertools;
-use rayon::iter::{IntoParallelIterator, ParallelIterator};
+use rayon::iter::{IndexedParallelIterator, IntoParallelRefMutIterator, ParallelIterator};
 
 const GRID_SIZE: usize = 100;
 
@@ -31,34 +30,29 @@ impl Grid {
                 .map(|raw| raw[0..GRID_SIZE].try_into().unwrap())
                 .chain(iter::once(rem[0..GRID_SIZE].try_into().unwrap()))
                 .flat_map(|chunk: &[_; GRID_SIZE]| chunk.iter().map(|&c| c == b'#'))
-                .collect_array()
+                .next_array()
                 .unwrap(),
         )
     }
 
     pub fn step(&mut self, buf: &mut [bool; GRID_SIZE * GRID_SIZE]) {
-        *buf = (0..GRID_SIZE * GRID_SIZE)
-            .into_par_iter()
-            .map(|idx| {
-                let pos = [idx / GRID_SIZE, idx % GRID_SIZE];
+        buf.par_iter_mut().enumerate().for_each(|(idx, light)| {
+            let pos = [idx / GRID_SIZE, idx % GRID_SIZE];
 
-                let count = NEIGHBOURS
-                    .iter()
-                    .filter(|&diff| {
-                        let n_pos: [_; 2] = array::from_fn(|i| {
-                            (pos[i].cast_signed() + isize::from(diff[i])).cast_unsigned()
-                        });
+            let count = NEIGHBOURS
+                .iter()
+                .filter(|&diff| {
+                    let n_pos: [_; 2] = array::from_fn(|i| {
+                        (pos[i].cast_signed() + isize::from(diff[i])).cast_unsigned()
+                    });
 
-                        n_pos.iter().all(|p| (0..GRID_SIZE).contains(p))
-                            && self[n_pos[0] * GRID_SIZE + n_pos[1]]
-                    })
-                    .count();
+                    n_pos.iter().all(|p| (0..GRID_SIZE).contains(p))
+                        && self[n_pos[0] * GRID_SIZE + n_pos[1]]
+                })
+                .count();
 
-                count == 3 || (self[idx] && count == 2)
-            })
-            .collect::<Vec<_>>()
-            .try_into()
-            .unwrap();
+            *light = count == 3 || (self[idx] && count == 2);
+        });
 
         mem::swap(&mut self.0, buf);
     }
