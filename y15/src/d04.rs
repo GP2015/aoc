@@ -1,14 +1,8 @@
 use bytemuck::{Pod, Zeroable};
 use common::{PartAnswer, md5};
-use core::{
-    array,
-    fmt::NumBuffer,
-    hint,
-    sync::atomic::{AtomicU32, Ordering},
-};
-use crunchy::unroll;
+use core::fmt::NumBuffer;
 use derive_more::{Deref, DerefMut};
-use rayon::iter::{IntoParallelIterator, ParallelIterator};
+use rayon::iter::{IndexedParallelIterator, IntoParallelIterator, ParallelIterator};
 
 #[repr(C, align(4))]
 #[derive(Copy, Clone, Debug, Deref, DerefMut, Eq, Hash, PartialEq, Pod, Zeroable)]
@@ -39,88 +33,50 @@ fn hash_start(mut padded: PaddedMessage, num: u32) -> [u8; 3] {
         };
     }
 
-    unroll! {
-        for i in 0..64 {
-            let f = match i {
-                0..16 => (b & c) | (!b & d),
-                16..32 => (d & b) | (!d & c),
-                32..48 => b ^ c ^ d,
-                48..64 => c ^ (b | !d),
-                _ => unreachable!()
-            };
-
-            let g = match i {
-                0..16 => i,
-                16..32 => (5 * i + 1) % 16,
-                32..48 => (3 * i + 5) % 16,
-                48..64 => (7 * i) % 16, // 48..64
-                _ => unreachable!()
-            };
-
-            let f = w_add!(f, a, md5::K[i], m[g]);
-            a = d;
-
-            #[allow(unused)]
-            {
+    macro_rules! steps {
+        ($range:expr, $f:expr, $g:expr) => {
+            for i in $range {
+                let f = w_add!($f(i), a, md5::K[i], m[$g(i)]);
+                a = d;
                 d = c;
                 c = b;
                 b = w_add!(b, f.rotate_left(md5::S[i]));
             }
-        }
+        };
     }
+
+    steps!(0..16, |_| (b & c) | (!b & d), |i| i);
+    steps!(16..32, |_| (d & b) | (!d & c), |i| (5 * i + 1) % 16);
+    steps!(32..48, |_| b ^ c ^ d, |i| (3 * i + 5) % 16);
+    steps!(48..64, |_| c ^ (b | !d), |i| (7 * i) % 16);
 
     w_add!(md5::A0_INITIAL, a).to_le_bytes()[..3]
         .try_into()
         .unwrap()
 }
 
-const B_CHECK_FREQ: u32 = 1 << 6;
-
-fn core_search(
-    k: u32,
-    num_cores: u32,
-    partial_padded: PaddedMessage,
-    a: &AtomicU32,
-    b: &AtomicU32,
-) {
-    let mut num = k;
-    let k_mod = k % B_CHECK_FREQ;
-
-    loop {
-        let hash = hash_start(partial_padded, num);
-
-        if hash[0] == 0 && hash[1] == 0 {
-            hint::cold_path();
-
-            if hash[2] == 0 {
-                b.fetch_min(num, Ordering::Relaxed);
-                return;
-            } else if hash[2] < 0x10 {
-                a.fetch_min(num, Ordering::Relaxed);
-            }
-        }
-
-        num += num_cores;
-
-        if num % B_CHECK_FREQ == k_mod && num >= b.load(Ordering::Relaxed) {
-            hint::cold_path();
-            return;
-        }
-    }
-}
-
 pub fn run(input: &[u8]) -> [PartAnswer; 2] {
-    let [a, b] = array::from_fn(|_| AtomicU32::new(u32::MAX));
-
     let mut partial_padded = PaddedMessage([0; 64]);
     partial_padded[..8].copy_from_slice(input);
 
-    #[allow(clippy::cast_possible_truncation)]
-    let num_cores = rayon::current_num_threads() as u32;
+    let a_num = (0..u32::MAX)
+        .into_par_iter()
+        .by_exponential_blocks()
+        .find_first(|&n| {
+            let hash = hash_start(partial_padded, n);
+            hash[0] == 0 && hash[1] == 0 && hash[2] < 0x10
+        })
+        .unwrap();
 
-    (0..num_cores).into_par_iter().for_each(|k| {
-        core_search(k, num_cores, partial_padded, &a, &b);
-    });
+    let b = (a_num..u32::MAX)
+        .into_par_iter()
+        .by_exponential_blocks()
+        .find_first(|&n| {
+            let hash = hash_start(partial_padded, n);
+            hash[0] == 0 && hash[1] == 0 && hash[2] == 0
+        })
+        .unwrap()
+        .into();
 
-    [&a, &b].map(|sem| sem.load(Ordering::Relaxed).into())
+    [a_num.into(), b]
 }

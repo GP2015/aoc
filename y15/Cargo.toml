@@ -10,7 +10,6 @@ workspace = true
 bytecount.workspace = true
 bytemuck.workspace = true
 common.workspace = true
-crunchy.workspace = true
 derive_more.workspace = true
 harness.workspace = true
 itertools.workspace = true
