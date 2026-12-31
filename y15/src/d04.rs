@@ -20,7 +20,7 @@ fn hash_start(mut padded: PaddedMessage, num: u32) -> [u8; 3] {
     padded[total_len] = 0x80;
     padded[56..64].copy_from_slice(&(total_len as u64 * 8).to_le_bytes());
 
-    let m: [u32; 16] = bytemuck::cast(padded);
+    let m: &[u32; 16] = bytemuck::cast_ref(&padded);
 
     let mut a = md5::A0_INITIAL;
     let mut b = md5::B0_INITIAL;
@@ -40,17 +40,16 @@ fn hash_start(mut padded: PaddedMessage, num: u32) -> [u8; 3] {
                 a = d;
                 d = c;
                 c = b;
-                b = w_add!(b, f.rotate_left(md5::S[i]));
+                b = f.rotate_left(md5::S[i]).wrapping_add(b);
             }
         };
     }
-
     steps!(0..16, |_| (b & c) | (!b & d), |i| i);
     steps!(16..32, |_| (d & b) | (!d & c), |i| (5 * i + 1) % 16);
     steps!(32..48, |_| b ^ c ^ d, |i| (3 * i + 5) % 16);
     steps!(48..64, |_| c ^ (b | !d), |i| (7 * i) % 16);
 
-    w_add!(md5::A0_INITIAL, a).to_le_bytes()[..3]
+    md5::A0_INITIAL.wrapping_add(a).to_le_bytes()[..3]
         .try_into()
         .unwrap()
 }
