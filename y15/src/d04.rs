@@ -1,6 +1,9 @@
 use bytemuck::{Pod, Zeroable};
 use common::{PartAnswer, md5};
-use core::fmt::NumBuffer;
+use core::{
+    fmt::NumBuffer,
+    sync::atomic::{AtomicU32, Ordering},
+};
 use derive_more::{Deref, DerefMut};
 use rayon::iter::{IndexedParallelIterator, IntoParallelIterator, ParallelIterator};
 
@@ -9,7 +12,7 @@ use rayon::iter::{IndexedParallelIterator, IntoParallelIterator, ParallelIterato
 pub struct PaddedMessage([u8; 64]);
 
 #[allow(clippy::many_single_char_names)]
-fn hash_start(mut padded: PaddedMessage, num: u32) -> [u8; 3] {
+fn hash_start(mut padded: PaddedMessage, num: u32) -> u32 {
     let mut num_buf = NumBuffer::new();
     let num_str = num.format_into(&mut num_buf);
     let append = num_str.as_bytes();
@@ -49,35 +52,29 @@ fn hash_start(mut padded: PaddedMessage, num: u32) -> [u8; 3] {
     steps!(32..48, |_| b ^ c ^ d, |i| (3 * i + 5) % 16);
     steps!(48..64, |_| c ^ (b | !d), |i| (7 * i) % 16);
 
-    *md5::A0_INITIAL
-        .wrapping_add(a)
-        .to_le_bytes()
-        .first_chunk()
-        .unwrap()
+    md5::A0_INITIAL.wrapping_add(a)
 }
 
 pub fn run(input: &[u8]) -> [PartAnswer; 2] {
     let mut partial_padded = PaddedMessage([0; 64]);
     partial_padded[..8].copy_from_slice(input);
 
-    let a_num = (0..u32::MAX)
-        .into_par_iter()
-        .by_exponential_blocks()
-        .find_first(|&n| {
-            let hash = hash_start(partial_padded, n);
-            hash[0] == 0 && hash[1] == 0 && hash[2] < 0x10
-        })
-        .unwrap();
+    let a_num = AtomicU32::new(u32::MAX);
 
-    let b = (a_num..u32::MAX)
+    let b = (0..u32::MAX)
         .into_par_iter()
         .by_exponential_blocks()
         .find_first(|&n| {
             let hash = hash_start(partial_padded, n);
-            hash[0] == 0 && hash[1] == 0 && hash[2] == 0
+
+            if hash & 0x00F0_FFFF == 0 {
+                a_num.fetch_min(n, Ordering::Relaxed);
+            }
+
+            hash.trailing_zeros() >= 24
         })
         .unwrap()
         .into();
 
-    [a_num.into(), b]
+    [a_num.into_inner().into(), b]
 }
