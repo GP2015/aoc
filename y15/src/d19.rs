@@ -16,7 +16,7 @@ impl From<&[u8]> for Atom {
         if value.len() == 1 {
             Self::Single(value[0])
         } else {
-            Self::Double(value[0..2].try_into().unwrap())
+            Self::Double(*value.first_chunk().unwrap())
         }
     }
 }

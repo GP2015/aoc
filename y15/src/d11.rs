@@ -72,7 +72,7 @@ impl Password {
 }
 
 pub fn run(input: &[u8]) -> [PartAnswer; 2] {
-    let password = Password(input.try_into().unwrap());
+    let password = Password(*input.first_chunk().unwrap());
     let a = password.next_valid();
     let b = a.next_valid();
 

@@ -49,8 +49,10 @@ fn hash_start(mut padded: PaddedMessage, num: u32) -> [u8; 3] {
     steps!(32..48, |_| b ^ c ^ d, |i| (3 * i + 5) % 16);
     steps!(48..64, |_| c ^ (b | !d), |i| (7 * i) % 16);
 
-    md5::A0_INITIAL.wrapping_add(a).to_le_bytes()[..3]
-        .try_into()
+    *md5::A0_INITIAL
+        .wrapping_add(a)
+        .to_le_bytes()
+        .first_chunk()
         .unwrap()
 }
 

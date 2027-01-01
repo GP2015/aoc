@@ -27,8 +27,8 @@ impl Grid {
         Self(
             chunks
                 .iter()
-                .map(|raw| raw[0..GRID_SIZE].try_into().unwrap())
-                .chain(iter::once(rem[0..GRID_SIZE].try_into().unwrap()))
+                .map(|raw| raw.first_chunk().unwrap())
+                .chain(iter::once(rem.first_chunk().unwrap()))
                 .flat_map(|chunk: &[_; GRID_SIZE]| chunk.iter().map(|&c| c == b'#'))
                 .next_array()
                 .unwrap(),
